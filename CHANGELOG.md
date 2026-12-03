@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.2 – 2026-12-03
+
+- `Embed::rewrite()`: Stand ein YouTube/Vimeo-Player vor einem `<video>` aus dem Editor, blieb das Video unverändert – die Suche nach `<video` traf `<video-skin` des neuen Players. Jetzt nur noch echte `<video>`-Elemente.
+- Selbsttest: 38 Prüfungen.
+
 ## 1.0.0-beta.1 – 2026-12-03
 
 - Erster Entwurf des gemeinsamen Kerns für REDAXO 5, REDAXO 6 und KLXM Studio auf Basis von **Video.js 10.7.1**

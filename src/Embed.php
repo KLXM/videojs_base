@@ -18,7 +18,7 @@ final class Embed
     public static function rewrite(string $html, array $options = []): string
     {
         $options += ['video' => true, 'iframes' => false];
-        if (false === stripos($html, '<oembed') && !($options['video'] && false !== stripos($html, '<video')) && !($options['iframes'] && false !== stripos($html, '<iframe'))) {
+        if (false === stripos($html, '<oembed') && !($options['video'] && 1 === preg_match('~<video[\s>]~i', $html)) && !($options['iframes'] && false !== stripos($html, '<iframe'))) {
             return $html;
         }
         $parts = preg_split('~(<(template|consent-embed|noscript|textarea|video-player|audio-player|media-i18n)\b.*?</\2\s*>)~is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
@@ -52,7 +52,8 @@ final class Embed
             $html,
         );
         if ($options['video']) {
-            $html = (string) preg_replace_callback('~<video\b([^>]*)>(.*?)</video>~is', static fn (array $m): string => self::video($m[1], $m[2]) ?? $m[0], $html);
+            // <video(?=[\s>]) – not <video-skin>/<video-player> of players created above (\b would match at the hyphen)
+            $html = (string) preg_replace_callback('~<video(?=[\s>])([^>]*)>(.*?)</video>~is', static fn (array $m): string => self::video($m[1], $m[2]) ?? $m[0], $html);
         }
         if ($options['iframes']) {
             $html = (string) preg_replace_callback('~<iframe\b([^>]*)>\s*</iframe>~is', static function (array $m): string {
