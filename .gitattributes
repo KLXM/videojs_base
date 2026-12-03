@@ -1,0 +1,4 @@
+# The build sources are not needed by hosts – dist/ is committed
+build/ export-ignore
+.github/ export-ignore
+AGENTS.md export-ignore

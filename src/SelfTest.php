@@ -1,0 +1,126 @@
+<?php
+// SPDX-License-Identifier: MIT
+declare(strict_types=1);
+
+namespace Klxm\VideojsBase;
+
+use Klxm\VideojsBase\Testing\MemoryPorts;
+
+/** php bin/selftest – checks without a host (MemoryPorts) */
+final class SelfTest
+{
+    private int $ok = 0;
+    private int $failed = 0;
+
+    public static function run(): int
+    {
+        $t = new self();
+        $t->sources();
+        $t->player();
+        $t->external();
+        $t->embed();
+        $t->head();
+        $t->dist();
+        echo "\nvideojs_base selftest: {$t->ok} ok, {$t->failed} Fehler\n";
+        return $t->failed > 0 ? 1 : 0;
+    }
+
+    private function check(bool $condition, string $label): void
+    {
+        $condition ? ++$this->ok : ++$this->failed;
+        echo ($condition ? '  ok     ' : '  FEHLER ') . $label . "\n";
+    }
+
+    private function sources(): void
+    {
+        echo "Quellen (Source::detect)\n";
+        $yt = Source::detect('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s');
+        $this->check(Source::YOUTUBE === ($yt['kind'] ?? '') && 'dQw4w9WgXcQ' === $yt['id'] && 90 === ($yt['start'] ?? 0) && str_contains($yt['url'], 'youtube-nocookie.com'), 'YouTube mit Startzeit → youtube-nocookie');
+        foreach (['https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'] as $u) {
+            $this->check('dQw4w9WgXcQ' === (Source::detect($u)['id'] ?? ''), "YouTube-Variante $u");
+        }
+        $vi = Source::detect('https://vimeo.com/76979871/abc123ef');
+        $this->check(Source::VIMEO === ($vi['kind'] ?? '') && '76979871' === $vi['id'] && str_ends_with($vi['url'], '/abc123ef'), 'Vimeo mit Hash (nicht gelistet)');
+        $this->check(Source::FILE === (Source::detect('/media/film.mp4?v=3')['kind'] ?? '') && 'video/mp4' === Source::detect('film.MP4')['type'], 'MP4 (auch mit Query, Großbuchstaben)');
+        $this->check(Source::AUDIO === (Source::detect('podcast.mp3')['kind'] ?? ''), 'MP3 → Audio');
+        $this->check(Source::HLS === (Source::detect('https://cdn.example.org/stream/index.m3u8')['kind'] ?? ''), 'HLS (.m3u8)');
+        $this->check(null === Source::detect('https://example.org/page.html') && null === Source::detect(''), 'Unbekanntes → null');
+        $this->check(Source::isMediaName('film.mp4') && !Source::isMediaName('/media/film.mp4') && !Source::isMediaName('https://x.org/a.mp4'), 'Medienpool-Name erkannt');
+    }
+
+    private function player(): void
+    {
+        echo "Player\n";
+        $p = MemoryPorts::register();
+        $html = Player::for('/media/film.mp4')->title('Film <1>')->captions('/media/film.de.vtt', 'de', 'Deutsch', true)->thumbnails('/media/film.thumbs.vtt')->ratio('4:3')->html();
+        $this->check(str_starts_with($html, '<media-i18n lang="de"><video-player class="rex-videojs rex-videojs--r4-3">'), 'Hülle mit Sprache und Seitenverhältnis als Klasse');
+        $this->check(str_contains($html, '<source src="/media/film.mp4" type="video/mp4">') && str_contains($html, 'title="Film &lt;1&gt;"'), 'Quelle mit Typ, Titel maskiert');
+        $this->check(str_contains($html, '<track kind="captions" src="/media/film.de.vtt" srclang="de" label="Deutsch" default>'), 'Untertitel-Spur');
+        $this->check(str_contains($html, '<track kind="metadata" label="thumbnails" src="/media/film.thumbs.vtt" default>'), 'Vorschaubilder für die Zeitleiste');
+        $this->check(!str_contains($html, 'style='), 'kein style-Attribut (CSP)');
+        $p->files['trailer.mp4'] = ['sources' => [['url' => '/media/trailer.webm', 'type' => 'video/webm'], ['url' => '/media/trailer.mp4', 'type' => 'video/mp4']], 'poster' => '/media/trailer.jpg',
+            'tracks' => [['src' => '/media/trailer.de.vtt', 'kind' => 'subtitles', 'srclang' => 'de', 'label' => 'Deutsch']], 'title' => 'Trailer'];
+        $html = Player::for('trailer.mp4')->html();
+        $this->check(str_contains($html, 'src="/media/trailer.webm" type="video/webm"') && str_contains($html, 'poster="/media/trailer.jpg"') && str_contains($html, 'srclang="de"') && str_contains($html, 'title="Trailer"'), 'Medienpool: Quellen, Standbild, Spuren und Titel des Hosts');
+        $html = Player::for('trailer.mp4')->source('/x/small.mp4', '', '(max-width: 600px)')->html();
+        $this->check(str_contains($html, 'media="(max-width: 600px)"') && !str_contains($html, 'trailer.webm'), 'eigene Quellen ersetzen die des Hosts');
+        $audio = Player::for('/media/podcast.mp3')->title('Folge 1')->html();
+        $this->check(str_contains($audio, '<audio-player class="rex-videojs rex-videojs--audio">') && str_contains($audio, '<audio ') && !str_contains($audio, 'poster='), 'Audio-Player');
+        $hls = Player::for('https://cdn.example.org/s/index.m3u8')->html();
+        $this->check(str_contains($hls, '<hls-video src="https://cdn.example.org/s/index.m3u8"'), 'HLS-Element');
+        $amb = Player::for('/media/loop.mp4')->ambient()->html();
+        $this->check(str_contains($amb, ' autoplay') && str_contains($amb, ' muted') && str_contains($amb, ' loop'), 'Hintergrund-Schleife nur stumm');
+        $this->check('' === Player::for('https://example.org/x.html')->html() && '' === Player::for('/stream.mpd')->html(), 'nicht abspielbar (auch DASH) → leer');
+    }
+
+    private function external(): void
+    {
+        echo "YouTube/Vimeo und Einwilligung\n";
+        MemoryPorts::register();
+        $html = Player::for('https://www.youtube.com/watch?v=dQw4w9WgXcQ')->title('Talk')->html();
+        $this->check(str_contains($html, '<youtube-video src="https://www.youtube-nocookie.com/watch?v=dQw4w9WgXcQ" preload="none"') && str_contains($html, '<noscript>'), 'ohne Einwilligungs-Port: preload="none", noscript-Link');
+        $p = MemoryPorts::register(true);
+        $html = Player::for('https://vimeo.com/76979871')->title('Talk')->html();
+        $this->check(str_starts_with($html, '<consent-embed service="vimeo"><template><media-i18n') && str_contains($html, '<vimeo-video '), 'mit Port: Player im Platzhalter');
+        $this->check(str_contains($html, 'poster="/thumbs/vimeo-76979871.jpg"') && !isset($p->wrapped[0]['options']['poster']), 'Standbild vom eigenen Server; Platzhalter-Bild bleibt dem Consent-Manager überlassen');
+        Player::for('https://youtu.be/dQw4w9WgXcQ')->poster('/media/still.jpg')->html();
+        $this->check('/media/still.jpg' === ($p->wrapped[1]['options']['poster'] ?? ''), 'eigenes Standbild geht auch an den Platzhalter');
+    }
+
+    private function embed(): void
+    {
+        echo "Editor-Inhalte (Embed::rewrite)\n";
+        MemoryPorts::register(true);
+        $out = Embed::rewrite('<p>a</p><figure class="media"><oembed url="https://www.youtube.com/watch?v=dQw4w9WgXcQ"></oembed></figure><p>b</p>');
+        $this->check(str_contains($out, '<consent-embed service="youtube">') && !str_contains($out, '<oembed') && !str_contains($out, '<figure'), '<oembed> von YouTube → Player im Platzhalter');
+        $out = Embed::rewrite('<video controls src="/media/film.mp4" poster="/media/still.jpg"><track kind="captions" src="/media/f.vtt" srclang="de" label="Deutsch" default></video>');
+        $this->check(str_contains($out, '<video-player') && str_contains($out, 'poster="/media/still.jpg"') && str_contains($out, 'label="Deutsch" default'), '<video> aus dem Editor → Player mit Standbild und Spur');
+        $done = Embed::rewrite($out);
+        $this->check($done === $out, 'zweiter Durchlauf ändert nichts');
+        $tpl = '<template><oembed url="https://www.youtube.com/watch?v=dQw4w9WgXcQ"></oembed></template>';
+        $this->check(Embed::rewrite($tpl) === $tpl, 'Inhalt in <template> bleibt unberührt');
+        $unknown = '<oembed url="https://example.org/page"></oembed>';
+        $this->check(Embed::rewrite($unknown) === $unknown, 'unbekannter Anbieter bleibt');
+        $iframe = '<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="X"></iframe>';
+        $this->check(Embed::rewrite($iframe) === $iframe && str_contains(Embed::rewrite($iframe, ['iframes' => true]), '<youtube-video'), 'iframes nur auf Wunsch');
+    }
+
+    private function head(): void
+    {
+        echo "Einbindung (Head)\n";
+        MemoryPorts::register();
+        $page = '<html><head><title>x</title></head><body>' . Player::for('/a.mp4')->html() . '</body></html>';
+        $out = Head::inject($page);
+        $this->check(str_contains($out, '<script data-videojs-base type="module" src="/assets/videojs/videojs.js"></script></head>'), 'Modul und Stylesheet vor </head>');
+        $this->check(Head::inject($out) === $out && Head::inject('<html><head></head><body>x</body></html>') === '<html><head></head><body>x</body></html>', 'nur einmal und nur mit Player');
+    }
+
+    private function dist(): void
+    {
+        echo "Gebaute Dateien (dist/)\n";
+        $dir = dirname(__DIR__) . '/dist/';
+        $this->check(is_file($dir . 'videojs.js') && is_file($dir . 'videojs.css'), 'dist/videojs.js und dist/videojs.css vorhanden');
+        $js = (string) @file_get_contents($dir . 'videojs.js');
+        $this->check(str_contains($js, 'youtube-video') && !str_contains($js, 'www.youtube.com/iframe_api'), 'YouTube wird erst bei Bedarf geladen (nicht im Hauptmodul)');
+    }
+}

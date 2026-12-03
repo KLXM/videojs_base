@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0-beta.1 – 2026-12-03
+
+- Erster Entwurf des gemeinsamen Kerns für REDAXO 5, REDAXO 6 und KLXM Studio auf Basis von **Video.js 10.7.1**
+  (Web Components, Apache-2.0).
+- `Player`: Markup für Dateien (mehrere Quellen, Standbild, Untertitel/Kapitel, Vorschaubilder auf der Zeitleiste),
+  Audio, HLS, YouTube und Vimeo; Medienpool-Namen über den Port `Media` (Quellen, Standbild und Spuren des Hosts).
+- YouTube/Vimeo mit `preload="none"`; mit Consent-Port im Platzhalter, Standbild vom eigenen Server.
+- `Embed::rewrite()`: `<oembed>` (CKEditor 5, TinyMCE) und `<video>` aus Editoren → Player; Inhalte in `<template>`,
+  `<consent-embed>` und vorhandenen Playern bleiben unberührt.
+- `Head`: Stylesheet und Modul nur auf Seiten mit Player.
+- Bundle `dist/` (≈ 960 KB, Hauptmodul 410 KB, Anbieter und Sprachen bei Bedarf), Oberfläche deutsch.
+- Selbsttest: 35 Prüfungen.
