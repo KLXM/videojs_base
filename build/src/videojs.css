@@ -11,6 +11,7 @@ media-i18n:has(> .videojs-player) { display: block; }
     --media-border-color: var(--videojs-border);
     --media-focus-ring-color: var(--videojs-focus);
     --media-font-family: var(--videojs-font, inherit);
+    --media-scale-unit: var(--videojs-scale);
 }
 .videojs-player--r16-9 .videojs-player__skin { aspect-ratio: 16 / 9; }
 .videojs-player--r4-3 .videojs-player__skin { aspect-ratio: 4 / 3; }

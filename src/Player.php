@@ -36,6 +36,8 @@ final class Player
     private array $classes = [];
     private string $id = '';
     private ?bool $crossorigin = null;
+    private string $skin = '';
+    private static string $defaultSkin = 'default';
 
     private function __construct(private readonly string $source)
     {
@@ -44,6 +46,21 @@ final class Player
     public static function for(string $source): self
     {
         return new self($source);
+    }
+
+    /** Defaults of the host (design page), e.g. Player::defaults(['skin' => 'neutral']) while booting */
+    public static function defaults(array $defaults): void
+    {
+        if (isset($defaults['skin'])) {
+            self::$defaultSkin = Design::skin((string) $defaults['skin']);
+        }
+    }
+
+    /** default (frosted glass) | neutral (plain) – see Design::SKINS */
+    public function skin(string $skin): self
+    {
+        $this->skin = Design::skin($skin);
+        return $this;
     }
 
     public function title(string $title): self
@@ -243,10 +260,11 @@ final class Player
     {
         $classes = array_merge(['videojs-player', $audio ? 'videojs-player--audio' : 'videojs-player--r' . str_replace('/', '-', $this->ratio)], $this->classes);
         $type = $audio ? 'audio' : 'video';
+        $skin = $type . ('neutral' === ('' !== $this->skin ? $this->skin : self::$defaultSkin) ? '-neutral' : '') . '-skin';
 
         return '<media-i18n lang="' . self::e($lang) . '"><' . $type . '-player class="' . self::e(implode(' ', array_unique($classes))) . '"' . ('' !== $this->id ? ' id="' . self::e($this->id) . '"' : '')
             . ('' !== $poster ? ' poster="' . self::e($poster) . '"' : '') . '>'
-            . '<' . $type . '-skin class="videojs-player__skin">' . $inner . '</' . $type . '-skin></' . $type . '-player></media-i18n>';
+            . '<' . $skin . ' class="videojs-player__skin">' . $inner . '</' . $skin . '></' . $type . '-player></media-i18n>';
     }
 
     private function mediaAttributes(string $title, string $poster, bool $audio, bool $cors): string

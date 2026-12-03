@@ -82,6 +82,12 @@ Ports::registerConsent($consent);           // optional
 
 ## Gestaltung
 
+**Skin:** `default` (Milchglas) oder `neutral` (schlicht) – je Player mit `->skin('neutral')` oder als Standard der Hülle
+mit `Player::defaults(['skin' => 'neutral'])`. Die Neutral-Skins lädt das Bundle nur bei Bedarf.
+
+**Design-Seiten der Hüllen** bauen auf `Klxm\VideojsBase\Design` auf: `Design::VARIABLES` (Name → Typ, Standard von
+Video.js), `Design::clean($werte)` (nur gültige Werte) und `Design::css($werte)` (z. B. `:root{--videojs-accent:#0071a5}`).
+
 Video.js bringt seine Skins selbst mit. Anpassen über CSS-Variablen an einem Elternelement oder `:root`:
 
 | Variable | wirkt auf |
@@ -90,6 +96,7 @@ Video.js bringt seine Skins selbst mit. Anpassen über CSS-Variablen an einem El
 | `--videojs-radius`, `--videojs-border` | Ecken, Rahmen |
 | `--videojs-focus` | Fokusrahmen |
 | `--videojs-font` | Schrift (Standard: die der Seite) |
+| `--videojs-scale` | Größe der Bedienelemente (Standard `16px`) |
 
 Ohne Angabe gelten die Standards von Video.js. Seitenverhältnisse: `16/9`, `4/3`, `1/1`, `9/16`, `21/9`, `3/2`.
 

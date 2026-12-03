@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.5 – 2026-12-03
+
+- **Gestaltung** (`Design`): Variablen `accent`, `accent-text`, `radius`, `border`, `focus`, `font`, `scale` mit Prüfung (`clean()`) und CSS (`css()`) – Grundlage für die Design-Seiten der Hüllen. `scale` steuert die Größe der Bedienelemente (`--media-scale-unit`).
+- **Skins:** `default` (Milchglas) und `neutral` (schlicht), `Player::skin()` und `Player::defaults(['skin' => …])` für den Standard der Hülle. Die Neutral-Skins lädt das Bundle nur, wenn eine Seite sie nutzt.
+- Selbsttest: 43 Prüfungen.
+
 ## 1.0.0-beta.4 – 2026-12-03
 
 - Standbild am Player (`<video-player poster>`): Die Skin zeigt nur das Standbild des Players. Bei Dateien fiel das nicht auf (der Browser zeigt sein eigenes `poster` am `<video>`), YouTube/Vimeo blieben nach der Einwilligung schwarz. `poster` am `<video>` bleibt für den Fall ohne JavaScript.
