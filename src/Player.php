@@ -210,7 +210,7 @@ final class Player
             $inner .= self::fallback($sources, $title, $isAudio) . '</' . $tag . '>';
         }
 
-        return $this->wrap($inner, $lang, $isAudio);
+        return $this->wrap($inner, $lang, $isAudio, $isAudio ? '' : $poster);
     }
 
     /** @param array{kind: string, url: string, type: string, id?: string, start?: int} $detected */
@@ -227,7 +227,7 @@ final class Player
             . ('' !== $poster ? ' poster="' . self::e($poster) . '"' : '')
             . ('' !== $title ? ' title="' . self::e($title) . '"' : '')
             . ($this->loop ? ' loop' : '') . ($this->muted ? ' muted' : '') . '></' . $tag . '>';
-        $html = $this->wrap($inner, $lang, false);
+        $html = $this->wrap($inner, $lang, false, $poster);
 
         if (!Ports::hasConsent()) {
             return $html . self::noscript($detected['url'], $title, $service);
@@ -238,12 +238,14 @@ final class Player
         return Ports::consent()->wrap($service, $html, $options);
     }
 
-    private function wrap(string $inner, string $lang, bool $audio): string
+    /** The skin shows the player's poster (<video-player poster>); a poster on <video> is only the browser's own */
+    private function wrap(string $inner, string $lang, bool $audio, string $poster = ''): string
     {
         $classes = array_merge(['videojs-player', $audio ? 'videojs-player--audio' : 'videojs-player--r' . str_replace('/', '-', $this->ratio)], $this->classes);
         $type = $audio ? 'audio' : 'video';
 
-        return '<media-i18n lang="' . self::e($lang) . '"><' . $type . '-player class="' . self::e(implode(' ', array_unique($classes))) . '"' . ('' !== $this->id ? ' id="' . self::e($this->id) . '"' : '') . '>'
+        return '<media-i18n lang="' . self::e($lang) . '"><' . $type . '-player class="' . self::e(implode(' ', array_unique($classes))) . '"' . ('' !== $this->id ? ' id="' . self::e($this->id) . '"' : '')
+            . ('' !== $poster ? ' poster="' . self::e($poster) . '"' : '') . '>'
             . '<' . $type . '-skin class="videojs-player__skin">' . $inner . '</' . $type . '-skin></' . $type . '-player></media-i18n>';
     }
 
