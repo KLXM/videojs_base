@@ -63,6 +63,37 @@ final class Design
         return '' === $rules ? '' : $selector . '{' . rtrim($rules, ';') . '}';
     }
 
+    /**
+     * Writes css() to "{dir}/videojs-design-{hash}.css" (strict CSP: no inline styles), removes older design files there
+     * and returns the file name – null when nothing is set (then there is no file at all). The hash in the name keeps
+     * caches correct without query strings.
+     */
+    public static function file(string $dir, array $values): ?string
+    {
+        $css = self::css($values);
+        $dir = rtrim($dir, '/\\');
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new \RuntimeException('videojs_base: cannot create ' . $dir);
+        }
+        $name = '' === $css ? null : 'videojs-design-' . substr(hash('sha256', $css), 0, 12) . '.css';
+        foreach (glob($dir . '/videojs-design-*.css') ?: [] as $old) {
+            if (null === $name || basename($old) !== $name) {
+                @unlink($old);
+            }
+        }
+        if (null === $name) {
+            return null;
+        }
+        $path = $dir . '/' . $name;
+        if (!is_file($path)) {
+            $tmp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+            file_put_contents($tmp, $css . "\n");
+            rename($tmp, $path);
+        }
+
+        return $name;
+    }
+
     public static function skin(string $skin): string
     {
         return in_array($skin, self::SKINS, true) ? $skin : 'default';
