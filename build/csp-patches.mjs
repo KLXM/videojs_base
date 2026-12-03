@@ -18,6 +18,15 @@ const ADOPT = `function __vjsAdopt(root, css) {
 
 export const PATCHES = [
     {
+        // not CSP, same mechanism: the audio player is only its control bar – let it follow the player's corners
+        // (--media-border-radius ← --videojs-radius, default 0) instead of the skin's fixed pill shape
+        file: /@videojs\/html\/dist\/default\/define\/audio\/(skin2|neutral-skin2)\.js$/,
+        replace: [[
+            `.audio-controls-content{z-index:20;`,
+            `.audio-controls-content{z-index:20;border-radius:var(--media-border-radius,var(--media-controls-radius))!important;`,
+        ]],
+    },
+    {
         // global rules of the skins: document.adoptedStyleSheets instead of <style> in <head>
         file: /@videojs\/utils\/dist\/dom\/shadow-styles\.js$/,
         replace: [[
