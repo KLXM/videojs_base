@@ -86,7 +86,8 @@ Ports::registerConsent($consent);           // optional
 mit `Player::defaults(['skin' => 'neutral'])`. Die Neutral-Skins lädt das Bundle nur bei Bedarf.
 
 **Design-Seiten der Hüllen** bauen auf `Klxm\VideojsBase\Design` auf: `Design::VARIABLES` (Name → Typ, Standard von
-Video.js), `Design::clean($werte)` (nur gültige Werte) und `Design::css($werte)` (z. B. `:root{--videojs-accent:#0071a5}`).
+Video.js), `Design::clean($werte)` (nur gültige Werte) und `Design::css($werte)` (z. B. `:root{--videojs-accent:#0071a5}`) und `Design::file($ordner, $werte)` (dasselbe als Datei
+`videojs-design-{prüfsumme}.css` für strenge CSP; einbinden mit `Head::inject($html, $adresseDerDatei)`).
 
 Video.js bringt seine Skins selbst mit. Anpassen über CSS-Variablen an einem Elternelement oder `:root`:
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.6 – 2026-12-03
+
+- `Design::file($dir, $werte)`: schreibt die Gestaltung als `videojs-design-{prüfsumme}.css` (strenge CSP: keine Inline-Styles), entfernt ältere Dateien, liefert den Dateinamen (null ohne Werte). `Head::inject($html, $designUrl)` / `Head::tags($designUrl)` binden sie per `<link>` ein.
+- Selbsttest: 46 Prüfungen.
+
 ## 1.0.0-beta.5 – 2026-12-03
 
 - **Gestaltung** (`Design`): Variablen `accent`, `accent-text`, `radius`, `border`, `focus`, `font`, `scale` mit Prüfung (`clean()`) und CSS (`css()`) – Grundlage für die Design-Seiten der Hüllen. `scale` steuert die Größe der Bedienelemente (`--media-scale-unit`).

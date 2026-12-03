@@ -135,6 +135,15 @@ final class SelfTest
         Player::defaults(['skin' => 'neutral']);
         $this->check(str_contains(Player::for('/a.mp4')->html(), '<video-neutral-skin') && str_contains(Player::for('/a.mp4')->skin('default')->html(), '<video-skin'), 'Standard-Skin der Hülle, im Aufruf überschreibbar');
         Player::defaults(['skin' => 'default']);
+        $dir = sys_get_temp_dir() . '/videojs-selftest-' . bin2hex(random_bytes(3));
+        $a = Design::file($dir, ['accent' => '#0071a5']);
+        $b = Design::file($dir, ['accent' => '#e8590c']);
+        $this->check(null !== $a && null !== $b && $a !== $b && 1 === preg_match('~^videojs-design-[0-9a-f]{12}\.css$~', (string) $b)
+            && !is_file($dir . '/' . $a) && ':root{--videojs-accent:#e8590c}' === trim((string) file_get_contents($dir . '/' . $b)), 'Design-Datei mit Prüfsumme, alte wird entfernt (strenge CSP)');
+        $this->check(null === Design::file($dir, []) && [] === glob($dir . '/*.css'), 'ohne Werte keine Datei');
+        @rmdir($dir);
+        $page = Head::inject('<html><head></head><body><video-player></video-player></body></html>', '/assets/videojs-design-abc.css');
+        $this->check(str_contains($page, '<link data-videojs-base rel="stylesheet" href="/assets/videojs-design-abc.css">') && !str_contains($page, '<style'), 'Head bindet die Design-Datei per <link> ein');
     }
 
     private function dist(): void
