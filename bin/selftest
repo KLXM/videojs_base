@@ -1,0 +1,15 @@
+#!/usr/bin/env php
+<?php
+// Self-test of the core without a host: php bin/selftest
+declare(strict_types=1);
+
+spl_autoload_register(static function (string $class): void {
+    if (str_starts_with($class, 'Klxm\\VideojsBase\\')) {
+        $file = dirname(__DIR__) . '/src/' . str_replace('\\', '/', substr($class, 17)) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+});
+
+exit(Klxm\VideojsBase\SelfTest::run());

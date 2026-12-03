@@ -1,0 +1,19 @@
+{
+    "name": "klxm/videojs_base",
+    "description": "Video.js 10 core shared by REDAXO 5 (FriendsOfREDAXO/videojs), REDAXO 6 (klxm/videojs) and KLXM Studio – player markup for files, audio, HLS, YouTube and Vimeo, editor embeds (oEmbed, <video>), consent integration, built bundle",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["video", "videojs", "player", "redaxo", "consent", "accessibility", "klxm-studio"],
+    "homepage": "https://github.com/KLXM/videojs_base",
+    "authors": [{ "name": "KLXM Crossmedia GmbH and contributors" }],
+    "require": {
+        "php": ">=8.4"
+    },
+    "suggest": {
+        "klxm/consent_kit_base": "YouTube/Vimeo behind a 2-click placeholder with a still from the own server (consent port)"
+    },
+    "autoload": {
+        "psr-4": { "Klxm\\VideojsBase\\": "src/" }
+    },
+    "bin": ["bin/selftest"]
+}
