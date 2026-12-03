@@ -99,6 +99,8 @@ final class SelfTest
         $this->check(str_contains($out, '<consent-embed service="youtube">') && !str_contains($out, '<oembed') && !str_contains($out, '<figure'), '<oembed> von YouTube → Player im Platzhalter');
         $out = Embed::rewrite('<video controls src="/media/film.mp4" poster="/media/still.jpg"><track kind="captions" src="/media/f.vtt" srclang="de" label="Deutsch" default></video>');
         $this->check(str_contains($out, '<video-player') && str_contains($out, 'poster="/media/still.jpg"') && str_contains($out, 'label="Deutsch" default'), '<video> aus dem Editor → Player mit Standbild und Spur');
+        $mixed = Embed::rewrite('<oembed url="https://youtu.be/dQw4w9WgXcQ"></oembed><p>x</p><video controls src="/media/b.mp4"></video>');
+        $this->check(1 === substr_count($mixed, '<youtube-video') && str_contains($mixed, '<source src="/media/b.mp4"') && !str_contains($mixed, '<video controls'), 'YouTube vor einem Editor-Video: beide umgewandelt (kein Treffer in <video-skin>)');
         $done = Embed::rewrite($out);
         $this->check($done === $out, 'zweiter Durchlauf ändert nichts');
         $tpl = '<template><oembed url="https://www.youtube.com/watch?v=dQw4w9WgXcQ"></oembed></template>';
