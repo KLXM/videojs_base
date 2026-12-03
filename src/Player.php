@@ -232,7 +232,8 @@ final class Player
         if (!Ports::hasConsent()) {
             return $html . self::noscript($detected['url'], $title, $service);
         }
-        $options = ['ratio' => $this->ratio] + ('' !== $title ? ['title' => $title] : []) + ('' !== $this->poster ? ['poster' => $poster] : []);
+        // the placeholder gets the same still: consent managers find stills only in iframes, not in <youtube-video>
+        $options = ['ratio' => $this->ratio] + ('' !== $title ? ['title' => $title] : []) + ('' !== $poster ? ['poster' => $poster] : []);
 
         return Ports::consent()->wrap($service, $html, $options);
     }

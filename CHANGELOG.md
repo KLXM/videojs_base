@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.3 – 2026-12-03
+
+- Platzhalter zeigt das Standbild: Der Player gibt das Standbild aus `Consent::poster()` auch an `Consent::wrap()` weiter – Einwilligungsverwaltungen (consent_kit) finden es sonst nur in iframes, nicht in `<youtube-video>`.
+
 ## 1.0.0-beta.2 – 2026-12-03
 
 - `Embed::rewrite()`: Stand ein YouTube/Vimeo-Player vor einem `<video>` aus dem Editor, blieb das Video unverändert – die Suche nach `<video` traf `<video-skin` des neuen Players. Jetzt nur noch echte `<video>`-Elemente.

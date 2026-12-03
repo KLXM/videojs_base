@@ -19,7 +19,7 @@ use LogicException;
 final class Ports
 {
     /** Version of the core (hosts can check the major version) */
-    public const VERSION = '1.0.0-beta.2';
+    public const VERSION = '1.0.0-beta.3';
 
     private static ?Assets $assets = null;
     private static ?Media $media = null;
