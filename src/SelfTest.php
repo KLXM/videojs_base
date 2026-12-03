@@ -109,6 +109,11 @@ final class SelfTest
         $this->check(Embed::rewrite($tpl) === $tpl, 'Inhalt in <template> bleibt unberührt');
         $unknown = '<oembed url="https://example.org/page"></oembed>';
         $this->check(Embed::rewrite($unknown) === $unknown, 'unbekannter Anbieter bleibt');
+        $hero = '<video data-hero-video muted loop playsinline autoplay src="/media/hero.mp4"></video>';
+        $this->check(Embed::rewrite($hero) === $hero, '<video> ohne controls (Hintergrund/Deko) bleibt unverändert');
+        $off = '<video controls data-videojs="off" src="/media/a.mp4"></video><oembed data-no-videojs url="https://youtu.be/dQw4w9WgXcQ"></oembed>';
+        $this->check(Embed::rewrite($off) === $off, 'data-videojs="off" / data-no-videojs: Element bleibt unverändert');
+        $this->check(str_contains(Embed::rewrite('<video controls="controls" src="/media/a.mp4"></video>'), '<video-player'), 'TinyMCE-Mediendialog (controls="controls") → Player');
         $iframe = '<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="X"></iframe>';
         $this->check(Embed::rewrite($iframe) === $iframe && str_contains(Embed::rewrite($iframe, ['iframes' => true]), '<youtube-video'), 'iframes nur auf Wunsch');
     }

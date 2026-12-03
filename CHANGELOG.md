@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.7 – 2026-12-03
+
+- `Embed::rewrite()`: Nur `<video>` mit `controls` wird zum Player. Videos ohne Bedienelemente sind Hintergrund- oder Deko-Videos (Hero, `autoplay muted loop`) und bleiben unverändert. Editor-Videos aus TinyMCE-Mediendialogen haben `controls`.
+- Ausstieg je Element: `data-videojs="off"` oder `data-no-videojs` an `<video>`, `<oembed>` oder `<iframe>`.
+
 ## 1.0.0-beta.6 – 2026-12-03
 
 - `Design::file($dir, $werte)`: schreibt die Gestaltung als `videojs-design-{prüfsumme}.css` (strenge CSP: keine Inline-Styles), entfernt ältere Dateien, liefert den Dateinamen (null ohne Werte). `Head::inject($html, $designUrl)` / `Head::tags($designUrl)` binden sie per `<link>` ein.

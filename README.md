@@ -53,6 +53,9 @@ $html = Klxm\VideojsBase\Embed::rewrite($html, ['iframes' => true]); // auch You
 $html = Klxm\VideojsBase\Head::inject($html);                      // CSS + Modul nur auf Seiten mit Player
 ```
 
+Zum Player wird nur ein `<video>` mit `controls`; Videos ohne Bedienelemente (Hintergrund, Deko, `autoplay muted loop`)
+bleiben, wie sie sind. Einzelne Elemente lassen sich mit `data-videojs="off"` (oder `data-no-videojs`) ausnehmen.
+
 ## Schnittstellen für Hüllen
 
 ```php
