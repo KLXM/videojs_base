@@ -39,7 +39,11 @@ echo Player::for('loop.mp4')->ambient()->html();
 ```
 
 Weitere Methoden: `source($url, $type, $media)` (zusätzliche Fassung, z. B. kleinere Datei für Telefone),
-`subtitles()`, `track()`, `loop()`, `muted()`, `preload()`, `audio()`, `lang()`, `addClass()`, `id()`.
+`subtitles()`, `track()`, `loop()`, `muted()`, `preload()`, `audio()`, `lang()`, `addClass()`, `id()`, `crossorigin()`.
+
+Klassen am Player: `videojs-player`, `videojs-player--r16-9` (Seitenverhältnis), `videojs-player--audio`, `videojs-player__skin`.
+`crossorigin` setzt der Player nur, wenn Untertitel oder Vorschaubilder von einer absoluten Adresse kommen – sonst spielten
+fremde Dateien ohne CORS-Header nicht ab. DASH ist nicht im Bundle; statt eines Players erscheint ein Link.
 
 **Editor-Inhalte** (im Ausgabefilter der Hülle, vor dem der Einwilligungsverwaltung):
 

@@ -53,7 +53,7 @@ final class SelfTest
         echo "Player\n";
         $p = MemoryPorts::register();
         $html = Player::for('/media/film.mp4')->title('Film <1>')->captions('/media/film.de.vtt', 'de', 'Deutsch', true)->thumbnails('/media/film.thumbs.vtt')->ratio('4:3')->html();
-        $this->check(str_starts_with($html, '<media-i18n lang="de"><video-player class="rex-videojs rex-videojs--r4-3">'), 'Hülle mit Sprache und Seitenverhältnis als Klasse');
+        $this->check(str_starts_with($html, '<media-i18n lang="de"><video-player class="videojs-player videojs-player--r4-3">'), 'Hülle mit Sprache und Seitenverhältnis als Klasse');
         $this->check(str_contains($html, '<source src="/media/film.mp4" type="video/mp4">') && str_contains($html, 'title="Film &lt;1&gt;"'), 'Quelle mit Typ, Titel maskiert');
         $this->check(str_contains($html, '<track kind="captions" src="/media/film.de.vtt" srclang="de" label="Deutsch" default>'), 'Untertitel-Spur');
         $this->check(str_contains($html, '<track kind="metadata" label="thumbnails" src="/media/film.thumbs.vtt" default>'), 'Vorschaubilder für die Zeitleiste');
@@ -65,12 +65,16 @@ final class SelfTest
         $html = Player::for('trailer.mp4')->source('/x/small.mp4', '', '(max-width: 600px)')->html();
         $this->check(str_contains($html, 'media="(max-width: 600px)"') && !str_contains($html, 'trailer.webm'), 'eigene Quellen ersetzen die des Hosts');
         $audio = Player::for('/media/podcast.mp3')->title('Folge 1')->html();
-        $this->check(str_contains($audio, '<audio-player class="rex-videojs rex-videojs--audio">') && str_contains($audio, '<audio ') && !str_contains($audio, 'poster='), 'Audio-Player');
+        $this->check(str_contains($audio, '<audio-player class="videojs-player videojs-player--audio">') && str_contains($audio, '<audio ') && !str_contains($audio, 'poster='), 'Audio-Player');
         $hls = Player::for('https://cdn.example.org/s/index.m3u8')->html();
         $this->check(str_contains($hls, '<hls-video src="https://cdn.example.org/s/index.m3u8"'), 'HLS-Element');
         $amb = Player::for('/media/loop.mp4')->ambient()->html();
         $this->check(str_contains($amb, ' autoplay') && str_contains($amb, ' muted') && str_contains($amb, ' loop'), 'Hintergrund-Schleife nur stumm');
-        $this->check('' === Player::for('https://example.org/x.html')->html() && '' === Player::for('/stream.mpd')->html(), 'nicht abspielbar (auch DASH) → leer');
+        $this->check('' === Player::for('https://example.org/x.html')->html(), 'nicht abspielbar → leer');
+        $this->check(str_contains(Player::for('/stream.mpd')->title('Live')->html(), '<a href="/stream.mpd">Live (DASH)</a>'), 'DASH → Link statt nichts');
+        $plain = Player::for('https://cdn.example.org/film.mp4')->captions('/media/f.vtt', 'de', 'Deutsch')->html();
+        $remote = Player::for('/media/film.mp4')->captions('https://cdn.example.org/f.vtt', 'de', 'Deutsch')->html();
+        $this->check(!str_contains($plain, 'crossorigin') && str_contains($remote, 'crossorigin="anonymous"') && str_contains(Player::for('/a.mp4')->crossorigin()->html(), 'crossorigin'), 'crossorigin nur für Spuren von anderer Adresse (oder ausdrücklich)');
     }
 
     private function external(): void

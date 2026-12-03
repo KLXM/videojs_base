@@ -35,6 +35,7 @@ final class Player
     /** @var list<string> */
     private array $classes = [];
     private string $id = '';
+    private ?bool $crossorigin = null;
 
     private function __construct(private readonly string $source)
     {
@@ -153,6 +154,13 @@ final class Player
         return $this;
     }
 
+    /** CORS for media and tracks: null = automatic (only when tracks/previews come from an absolute address) */
+    public function crossorigin(?bool $crossorigin = true): self
+    {
+        $this->crossorigin = $crossorigin;
+        return $this;
+    }
+
     public function id(string $id): self
     {
         $this->id = 1 === preg_match('~^[A-Za-z][\w-]*$~', $id) ? $id : '';
@@ -175,7 +183,8 @@ final class Player
             return $this->external($detected, $title, $lang);
         }
         if (null !== $detected && Source::DASH === $detected['kind']) {
-            return ''; // not in the bundle (dash.js is large); convert to HLS or MP4
+            // not in the bundle (dash.js is large) – a link instead of nothing, so editors notice; convert to HLS or MP4
+            return '<p class="videojs-player__fallback"><a href="' . self::e($detected['url']) . '">' . self::e('' !== $title ? $title : 'Video') . ' (DASH)</a></p>';
         }
 
         $sources = [] !== $this->sources ? $this->sources : ($media['sources'] ?? [['url' => $detected['url'], 'type' => $detected['type']]]);
@@ -184,7 +193,9 @@ final class Player
         $isAudio = $this->audio || Source::AUDIO === ($detected['kind'] ?? '') || ([] !== $sources && str_starts_with((string) $sources[0]['type'], 'audio/'));
         $isHls = Source::HLS === ($detected['kind'] ?? '') || ([] !== $sources && 'application/x-mpegurl' === strtolower((string) $sources[0]['type']));
 
-        $attributes = $this->mediaAttributes($title, $poster, $isAudio);
+        $trackUrls = array_merge(array_map(fn (array $t): string => $this->url($t['src']), $tracks), '' !== $this->thumbnails ? [$this->url($this->thumbnails)] : []);
+        $cors = $this->crossorigin ?? [] !== array_filter($trackUrls, static fn (string $u): bool => 1 === preg_match('~^(https?:)?//~i', $u));
+        $attributes = $this->mediaAttributes($title, $poster, $isAudio, $cors);
         if ($isHls) {
             $inner = '<hls-video src="' . self::e((string) $sources[0]['url']) . '"' . $attributes . '>' . self::trackTags($tracks, $this->thumbnails) . '</hls-video>';
         } else {
@@ -228,14 +239,14 @@ final class Player
 
     private function wrap(string $inner, string $lang, bool $audio): string
     {
-        $classes = array_merge(['rex-videojs', $audio ? 'rex-videojs--audio' : 'rex-videojs--r' . str_replace('/', '-', $this->ratio)], $this->classes);
+        $classes = array_merge(['videojs-player', $audio ? 'videojs-player--audio' : 'videojs-player--r' . str_replace('/', '-', $this->ratio)], $this->classes);
         $type = $audio ? 'audio' : 'video';
 
         return '<media-i18n lang="' . self::e($lang) . '"><' . $type . '-player class="' . self::e(implode(' ', array_unique($classes))) . '"' . ('' !== $this->id ? ' id="' . self::e($this->id) . '"' : '') . '>'
-            . '<' . $type . '-skin class="rex-videojs__skin">' . $inner . '</' . $type . '-skin></' . $type . '-player></media-i18n>';
+            . '<' . $type . '-skin class="videojs-player__skin">' . $inner . '</' . $type . '-skin></' . $type . '-player></media-i18n>';
     }
 
-    private function mediaAttributes(string $title, string $poster, bool $audio): string
+    private function mediaAttributes(string $title, string $poster, bool $audio, bool $cors): string
     {
         $a = ' preload="' . ($this->autoplay ? 'auto' : $this->preload) . '"';
         if (!$audio) {
@@ -244,8 +255,11 @@ final class Player
         if ('' !== $title) {
             $a .= ' title="' . self::e($title) . '"';
         }
-        // tracks and thumbnails from another host need CORS; same-origin files are unaffected
-        $a .= ' crossorigin="anonymous"';
+        // Tracks/previews from another host need CORS – but crossorigin also applies to the media file itself, so set
+        // it only then: external MP4/HLS without Access-Control-Allow-Origin would not play at all
+        if ($cors) {
+            $a .= ' crossorigin="anonymous"';
+        }
 
         return $a . ($this->autoplay ? ' autoplay' : '') . ($this->muted || $this->autoplay ? ' muted' : '') . ($this->loop ? ' loop' : '');
     }
@@ -277,7 +291,7 @@ final class Player
         $name = Source::YOUTUBE === $service ? 'YouTube' : 'Vimeo';
         $watch = Source::YOUTUBE === $service ? str_replace('youtube-nocookie.com', 'youtube.com', $url) : $url;
 
-        return '<noscript><p class="rex-videojs__noscript"><a href="' . self::e($watch) . '" rel="noopener" target="_blank">'
+        return '<noscript><p class="videojs-player__noscript"><a href="' . self::e($watch) . '" rel="noopener" target="_blank">'
             . self::e(('' !== $title ? $title . ' – ' : '') . $name) . '</a></p></noscript>';
     }
 

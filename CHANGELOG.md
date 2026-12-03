@@ -11,4 +11,6 @@
   `<consent-embed>` und vorhandenen Playern bleiben unberührt.
 - `Head`: Stylesheet und Modul nur auf Seiten mit Player.
 - Bundle `dist/` (≈ 960 KB, Hauptmodul 410 KB, Anbieter und Sprachen bei Bedarf), Oberfläche deutsch.
-- Selbsttest: 35 Prüfungen.
+- Klassen `videojs-player…` (neutral, `rex-` gehört dem REDAXO-Core); `crossorigin` nur bei Spuren von anderer Adresse; DASH → Link.
+- YouTube über `youtube-nocookie.com` (im Browser geprüft: Player von youtube-nocookie, keine Anfragen an doubleclick).
+- Selbsttest: 37 Prüfungen.

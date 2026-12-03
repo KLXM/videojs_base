@@ -2,9 +2,9 @@
  * klxm/videojs_base – layout of the players and bridge to the site's design.
  * Hosts set --videojs-* (or nothing: then Video.js' own defaults apply). No style attributes needed (CSP).
  */
-media-i18n:has(> .rex-videojs) { display: block; }
-.rex-videojs, .rex-videojs__skin { display: block; width: 100%; max-width: 100%; }
-.rex-videojs {
+media-i18n:has(> .videojs-player) { display: block; }
+.videojs-player, .videojs-player__skin { display: block; width: 100%; max-width: 100%; }
+.videojs-player {
     --media-accent-color: var(--videojs-accent);
     --media-accent-text-color: var(--videojs-accent-text);
     --media-border-radius: var(--videojs-radius);
@@ -12,10 +12,10 @@ media-i18n:has(> .rex-videojs) { display: block; }
     --media-focus-ring-color: var(--videojs-focus);
     --media-font-family: var(--videojs-font, inherit);
 }
-.rex-videojs--r16-9 .rex-videojs__skin { aspect-ratio: 16 / 9; }
-.rex-videojs--r4-3 .rex-videojs__skin { aspect-ratio: 4 / 3; }
-.rex-videojs--r1-1 .rex-videojs__skin { aspect-ratio: 1 / 1; }
-.rex-videojs--r9-16 .rex-videojs__skin { aspect-ratio: 9 / 16; max-height: 85vh; margin-inline: auto; width: auto; }
-.rex-videojs--r21-9 .rex-videojs__skin { aspect-ratio: 21 / 9; }
-.rex-videojs--r3-2 .rex-videojs__skin { aspect-ratio: 3 / 2; }
-.rex-videojs__noscript { margin: .5em 0; }
+.videojs-player--r16-9 .videojs-player__skin { aspect-ratio: 16 / 9; }
+.videojs-player--r4-3 .videojs-player__skin { aspect-ratio: 4 / 3; }
+.videojs-player--r1-1 .videojs-player__skin { aspect-ratio: 1 / 1; }
+.videojs-player--r9-16 .videojs-player__skin { aspect-ratio: 9 / 16; max-height: 85vh; margin-inline: auto; width: auto; }
+.videojs-player--r21-9 .videojs-player__skin { aspect-ratio: 21 / 9; }
+.videojs-player--r3-2 .videojs-player__skin { aspect-ratio: 3 / 2; }
+.videojs-player__noscript, .videojs-player__fallback { margin: .5em 0; }
