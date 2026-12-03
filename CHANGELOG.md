@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.4 – 2026-12-03
+
+- Standbild am Player (`<video-player poster>`): Die Skin zeigt nur das Standbild des Players. Bei Dateien fiel das nicht auf (der Browser zeigt sein eigenes `poster` am `<video>`), YouTube/Vimeo blieben nach der Einwilligung schwarz. `poster` am `<video>` bleibt für den Fall ohne JavaScript.
+- Selbsttest: 39 Prüfungen.
+
 ## 1.0.0-beta.3 – 2026-12-03
 
 - Platzhalter zeigt das Standbild: Der Player gibt das Standbild aus `Consent::poster()` auch an `Consent::wrap()` weiter – Einwilligungsverwaltungen (consent_kit) finden es sonst nur in iframes, nicht in `<youtube-video>`.

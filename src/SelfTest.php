@@ -61,6 +61,7 @@ final class SelfTest
         $p->files['trailer.mp4'] = ['sources' => [['url' => '/media/trailer.webm', 'type' => 'video/webm'], ['url' => '/media/trailer.mp4', 'type' => 'video/mp4']], 'poster' => '/media/trailer.jpg',
             'tracks' => [['src' => '/media/trailer.de.vtt', 'kind' => 'subtitles', 'srclang' => 'de', 'label' => 'Deutsch']], 'title' => 'Trailer'];
         $html = Player::for('trailer.mp4')->html();
+        $this->check(str_contains($html, '<video-player class="videojs-player videojs-player--r16-9" poster="/media/trailer.jpg">'), 'Standbild am Player (die Skin zeigt nur dieses)');
         $this->check(str_contains($html, 'src="/media/trailer.webm" type="video/webm"') && str_contains($html, 'poster="/media/trailer.jpg"') && str_contains($html, 'srclang="de"') && str_contains($html, 'title="Trailer"'), 'Medienpool: Quellen, Standbild, Spuren und Titel des Hosts');
         $html = Player::for('trailer.mp4')->source('/x/small.mp4', '', '(max-width: 600px)')->html();
         $this->check(str_contains($html, 'media="(max-width: 600px)"') && !str_contains($html, 'trailer.webm'), 'eigene Quellen ersetzen die des Hosts');
@@ -86,7 +87,7 @@ final class SelfTest
         $p = MemoryPorts::register(true);
         $html = Player::for('https://vimeo.com/76979871')->title('Talk')->html();
         $this->check(str_starts_with($html, '<consent-embed service="vimeo"><template><media-i18n') && str_contains($html, '<vimeo-video '), 'mit Port: Player im Platzhalter');
-        $this->check(str_contains($html, 'poster="/thumbs/vimeo-76979871.jpg"') && '/thumbs/vimeo-76979871.jpg' === ($p->wrapped[0]['options']['poster'] ?? ''), 'Standbild vom eigenen Server – im Player und im Platzhalter');
+        $this->check(str_contains($html, '<video-player class="videojs-player videojs-player--r16-9" poster="/thumbs/vimeo-76979871.jpg">') && '/thumbs/vimeo-76979871.jpg' === ($p->wrapped[0]['options']['poster'] ?? ''), 'Standbild vom eigenen Server – im Player und im Platzhalter');
         Player::for('https://youtu.be/dQw4w9WgXcQ')->poster('/media/still.jpg')->html();
         $this->check('/media/still.jpg' === ($p->wrapped[1]['options']['poster'] ?? ''), 'eigenes Standbild geht auch an den Platzhalter');
     }
