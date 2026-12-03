@@ -20,6 +20,7 @@ final class SelfTest
         $t->external();
         $t->embed();
         $t->head();
+        $t->design();
         $t->dist();
         echo "\nvideojs_base selftest: {$t->ok} ok, {$t->failed} Fehler\n";
         return $t->failed > 0 ? 1 : 0;
@@ -120,6 +121,20 @@ final class SelfTest
         $out = Head::inject($page);
         $this->check(str_contains($out, '<script data-videojs-base type="module" src="/assets/videojs/videojs.js"></script></head>'), 'Modul und Stylesheet vor </head>');
         $this->check(Head::inject($out) === $out && Head::inject('<html><head></head><body>x</body></html>') === '<html><head></head><body>x</body></html>', 'nur einmal und nur mit Player');
+    }
+
+    private function design(): void
+    {
+        echo "Gestaltung (Design)\n";
+        $clean = Design::clean(['accent' => '#0071a5', 'radius' => '8px', 'font' => 'Inter, sans-serif', 'border' => 'red;}body{display:none', 'focus' => 'url(x)', 'unknown' => '#fff']);
+        $this->check(['accent' => '#0071a5', 'radius' => '8px', 'font' => 'Inter, sans-serif'] === $clean, 'nur gültige Werte, keine Ausbrüche aus der Regel');
+        $this->check(':root{--videojs-accent:#0071a5;--videojs-radius:8px}' === Design::css(['accent' => '#0071a5', 'radius' => '8px']) && '' === Design::css([]), 'CSS aus den Werten, leer ohne Werte');
+        MemoryPorts::register();
+        $neutral = Player::for('/a.mp4')->skin('neutral')->html();
+        $this->check(str_contains($neutral, '<video-neutral-skin class="videojs-player__skin">') && str_contains(Player::for('/a.mp3')->skin('neutral')->html(), '<audio-neutral-skin'), 'Skin „neutral“ für Video und Audio');
+        Player::defaults(['skin' => 'neutral']);
+        $this->check(str_contains(Player::for('/a.mp4')->html(), '<video-neutral-skin') && str_contains(Player::for('/a.mp4')->skin('default')->html(), '<video-skin'), 'Standard-Skin der Hülle, im Aufruf überschreibbar');
+        Player::defaults(['skin' => 'default']);
     }
 
     private function dist(): void

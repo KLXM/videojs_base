@@ -9,6 +9,9 @@ import '@videojs/html/i18n';
 import '@videojs/html/i18n/locales/de/register';
 
 const providers = {
+    // the plain skins only when a page uses them (Design::SKINS 'neutral')
+    'video-neutral-skin': () => import('@videojs/html/video/neutral-skin'),
+    'audio-neutral-skin': () => import('@videojs/html/audio/neutral-skin'),
     'youtube-video': () => import('@videojs/html/media/youtube-video'),
     'vimeo-video': () => import('@videojs/html/media/vimeo-video'),
     'hls-video': () => import('@videojs/html/media/hls-video'),
