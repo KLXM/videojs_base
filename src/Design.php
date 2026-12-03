@@ -20,6 +20,12 @@ final class Design
         'focus' => ['color', ''],
         'font' => ['font', ''],
         'scale' => ['length', '16px'],
+        'fit' => ['keyword', 'cover'],
+    ];
+
+    /** Allowed words of the 'keyword' variables (fit: cover = fill the player without bars, contain = show all) */
+    public const KEYWORDS = [
+        'fit' => ['cover', 'contain'],
     ];
 
     /** Packaged skins of Video.js: default = frosted glass, neutral = plain */
@@ -34,7 +40,7 @@ final class Design
         $out = [];
         foreach (self::VARIABLES as $name => [$type]) {
             $value = trim((string) ($values[$name] ?? ''));
-            if ('' !== $value && self::valid($type, $value)) {
+            if ('' !== $value && ('keyword' === $type ? in_array($value, self::KEYWORDS[$name] ?? [], true) : self::valid($type, $value))) {
                 $out[$name] = $value;
             }
         }
@@ -48,6 +54,7 @@ final class Design
             'color' => 1 === preg_match('~^(#[0-9a-f]{3}|#[0-9a-f]{6}|#[0-9a-f]{8}|(rgb|rgba|hsl|hsla|oklch)\([\d\s.,%/+-]{1,60}\))$~i', $value),
             'length' => 1 === preg_match('~^\d{1,3}(\.\d{1,3})?(px|rem|em|%)$~', $value),
             'font' => 1 === preg_match('~^[\w\s,"\'.-]{1,200}$~u', $value) && !str_contains($value, '\\'),
+            'keyword' => in_array($value, array_merge(...array_values(self::KEYWORDS)), true),
             default => false,
         };
     }

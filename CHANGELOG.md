@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.11 – 2026-12-03
+
+- `Design::VARIABLES` kennt `fit` (Typ `keyword`, Standard `cover`); erlaubte Wörter in `Design::KEYWORDS` (`cover`, `contain`). `clean()`, `css()` und `file()` schreiben damit auch `--videojs-fit` – Design-Seiten und Konfiguration der Hüllen zeigen es von selbst.
+
 ## 1.0.0-beta.10 – 2026-12-03
 
 - Audio-Player folgt den Ecken des Players (`--videojs-radius`, Standard eckig) statt der festen Pillenform der Skin.

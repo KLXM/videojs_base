@@ -134,6 +134,7 @@ final class SelfTest
         echo "Gestaltung (Design)\n";
         $clean = Design::clean(['accent' => '#0071a5', 'radius' => '8px', 'font' => 'Inter, sans-serif', 'border' => 'red;}body{display:none', 'focus' => 'url(x)', 'unknown' => '#fff']);
         $this->check(['accent' => '#0071a5', 'radius' => '8px', 'font' => 'Inter, sans-serif'] === $clean, 'nur gültige Werte, keine Ausbrüche aus der Regel');
+        $this->check(['fit' => 'contain'] === Design::clean(['fit' => 'contain']) && [] === Design::clean(['fit' => 'fill']) && ':root{--videojs-fit:contain}' === Design::css(['fit' => 'contain']), 'fit: nur cover/contain, landet im CSS');
         $this->check(':root{--videojs-accent:#0071a5;--videojs-radius:8px}' === Design::css(['accent' => '#0071a5', 'radius' => '8px']) && '' === Design::css([]), 'CSS aus den Werten, leer ohne Werte');
         MemoryPorts::register();
         $neutral = Player::for('/a.mp4')->skin('neutral')->html();
