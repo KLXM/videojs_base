@@ -15,7 +15,7 @@ final class Design
     public const VARIABLES = [
         'accent' => ['color', '#ffffff'],
         'accent-text' => ['color', ''],
-        'radius' => ['length', '1rem'],
+        'radius' => ['length', '0px'],
         'border' => ['color', ''],
         'focus' => ['color', ''],
         'font' => ['font', ''],

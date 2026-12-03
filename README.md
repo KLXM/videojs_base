@@ -97,12 +97,14 @@ Video.js bringt seine Skins selbst mit. Anpassen über CSS-Variablen an einem El
 | Variable | wirkt auf |
 |---|---|
 | `--videojs-accent`, `--videojs-accent-text` | Fortschritt, aktive Elemente, Schrift darauf |
-| `--videojs-radius`, `--videojs-border` | Ecken, Rahmen |
+| `--videojs-radius`, `--videojs-border` | Ecken (Standard `0px`, eckig), Rahmen |
+| `--videojs-fit` | `cover` (Standard: Standbild und Video füllen den Player, keine Balken) oder `contain` (alles sichtbar, ggf. Balken); im Vollbild immer vollständig |
 | `--videojs-focus` | Fokusrahmen |
 | `--videojs-font` | Schrift (Standard: die der Seite) |
 | `--videojs-scale` | Größe der Bedienelemente (Standard `16px`) |
 
-Ohne Angabe gelten die Standards von Video.js. Seitenverhältnisse: `16/9`, `4/3`, `1/1`, `9/16`, `21/9`, `3/2`.
+Ohne Angabe: eckig, ohne Balken, sonst die Standards von Video.js. Das Seitenverhältnis kommt ohne `ratio()` aus den Maßen der
+Datei im Medienpool (nächstliegendes). Seitenverhältnisse: `16/9`, `4/3`, `1/1`, `9/16`, `21/9`, `3/2`.
 
 ## Entwicklung
 

@@ -21,6 +21,7 @@ final class Player
     private string $title = '';
     private string $poster = '';
     private string $ratio = '16/9';
+    private bool $ratioSet = false;
     private string $lang = '';
     private string $preload = 'metadata';
     private string $thumbnails = '';
@@ -80,6 +81,7 @@ final class Player
     {
         $ratio = str_replace([':', ' '], ['/', ''], $ratio);
         $this->ratio = in_array($ratio, self::RATIOS, true) ? $ratio : '16/9';
+        $this->ratioSet = true;
         return $this;
     }
 
@@ -184,6 +186,23 @@ final class Player
         return $this;
     }
 
+    /** Closest of RATIOS to the real size of a file – the player gets the format of the video, without bars */
+    public static function nearestRatio(int $width, int $height): string
+    {
+        $target = log($width / $height);
+        $best = '16/9';
+        $distance = INF;
+        foreach (self::RATIOS as $ratio) {
+            [$w, $h] = explode('/', $ratio);
+            $d = abs(log((int) $w / (int) $h) - $target);
+            if ($d < $distance) {
+                [$best, $distance] = [$ratio, $d];
+            }
+        }
+
+        return $best;
+    }
+
     /** Markup of the player, or '' when the source is not playable */
     public function html(): string
     {
@@ -193,6 +212,9 @@ final class Player
             return '';
         }
 
+        if (!$this->ratioSet && (int) ($media['width'] ?? 0) > 0 && (int) ($media['height'] ?? 0) > 0) {
+            $this->ratio = self::nearestRatio((int) $media['width'], (int) $media['height']);
+        }
         $lang = '' !== $this->lang ? $this->lang : (Ports::registered() ? Ports::texts()->language() : 'en');
         $title = '' !== $this->title ? $this->title : (string) ($media['title'] ?? '');
 

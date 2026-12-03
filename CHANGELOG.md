@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.8 – 2026-12-03
+
+- Standard ohne Rundungen: `--videojs-radius` ist ohne Angabe `0px` (Video.js rundet sonst mit 28px).
+- Keine Balken mehr: Standbild und Video füllen den Player (`--videojs-fit: cover`, umstellbar auf `contain`); im Vollbild bleibt alles sichtbar.
+- Seitenverhältnis ohne `ratio()` aus Breite/Höhe der Datei im Medienpool (`Player::nearestRatio()`).
+
 ## 1.0.0-beta.7 – 2026-12-03
 
 - `Embed::rewrite()`: Nur `<video>` mit `controls` wird zum Player. Videos ohne Bedienelemente sind Hintergrund- oder Deko-Videos (Hero, `autoplay muted loop`) und bleiben unverändert. Editor-Videos aus TinyMCE-Mediendialogen haben `controls`.

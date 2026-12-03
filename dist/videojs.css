@@ -1,13 +1,16 @@
 /*
  * klxm/videojs_base – layout of the players and bridge to the site's design.
- * Hosts set --videojs-* (or nothing: then Video.js' own defaults apply). No style attributes needed (CSP).
+ * Hosts set --videojs-* (or nothing: square corners, poster and video fill the player without bars; Video.js'
+ * defaults otherwise). No style attributes needed (CSP).
  */
 media-i18n:has(> .videojs-player) { display: block; }
 .videojs-player, .videojs-player__skin { display: block; width: 100%; max-width: 100%; }
 .videojs-player {
     --media-accent-color: var(--videojs-accent);
     --media-accent-text-color: var(--videojs-accent-text);
-    --media-border-radius: var(--videojs-radius);
+    --media-border-radius: var(--videojs-radius, 0px);
+    /* fill the player: no bars when poster or video differ slightly from the format; fullscreen keeps contain */
+    --media-object-fit: var(--videojs-fit, cover);
     --media-border-color: var(--videojs-border);
     --media-focus-ring-color: var(--videojs-focus);
     --media-font-family: var(--videojs-font, inherit);

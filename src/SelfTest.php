@@ -109,6 +109,7 @@ final class SelfTest
         $this->check(Embed::rewrite($tpl) === $tpl, 'Inhalt in <template> bleibt unberührt');
         $unknown = '<oembed url="https://example.org/page"></oembed>';
         $this->check(Embed::rewrite($unknown) === $unknown, 'unbekannter Anbieter bleibt');
+        $this->check('4/3' === Player::nearestRatio(1440, 1080) && '16/9' === Player::nearestRatio(640, 360) && '9/16' === Player::nearestRatio(1080, 1920) && '3/2' === Player::nearestRatio(1600, 1000), 'Seitenverhältnis aus den Maßen (nächstliegendes)');
         $hero = '<video data-hero-video muted loop playsinline autoplay src="/media/hero.mp4"></video>';
         $this->check(Embed::rewrite($hero) === $hero, '<video> ohne controls (Hintergrund/Deko) bleibt unverändert');
         $off = '<video controls data-videojs="off" src="/media/a.mp4"></video><oembed data-no-videojs url="https://youtu.be/dQw4w9WgXcQ"></oembed>';
