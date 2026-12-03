@@ -86,7 +86,7 @@ final class SelfTest
         $p = MemoryPorts::register(true);
         $html = Player::for('https://vimeo.com/76979871')->title('Talk')->html();
         $this->check(str_starts_with($html, '<consent-embed service="vimeo"><template><media-i18n') && str_contains($html, '<vimeo-video '), 'mit Port: Player im Platzhalter');
-        $this->check(str_contains($html, 'poster="/thumbs/vimeo-76979871.jpg"') && !isset($p->wrapped[0]['options']['poster']), 'Standbild vom eigenen Server; Platzhalter-Bild bleibt dem Consent-Manager überlassen');
+        $this->check(str_contains($html, 'poster="/thumbs/vimeo-76979871.jpg"') && '/thumbs/vimeo-76979871.jpg' === ($p->wrapped[0]['options']['poster'] ?? ''), 'Standbild vom eigenen Server – im Player und im Platzhalter');
         Player::for('https://youtu.be/dQw4w9WgXcQ')->poster('/media/still.jpg')->html();
         $this->check('/media/still.jpg' === ($p->wrapped[1]['options']['poster'] ?? ''), 'eigenes Standbild geht auch an den Platzhalter');
     }

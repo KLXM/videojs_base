@@ -13,8 +13,8 @@ interface Consent
     /**
      * Wraps the player markup so it reaches the page only after consent (consent_kit: <consent-embed><template>).
      *
-     * @param array{title?: string, ratio?: string, poster?: string} $options without 'poster' the consent manager may add
-     *                                                                       a still of the video itself (consent_kit)
+     * @param array{title?: string, ratio?: string, poster?: string} $options poster: the still from poster() or the
+     *                                                                       one set in the call (empty when none)
      */
     public function wrap(string $service, string $html, array $options = []): string;
 
