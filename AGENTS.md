@@ -29,3 +29,9 @@ klxm/consent_kit_base.
 - `php bin/selftest` – 0 Fehler; neue Funktion = neue Prüfung.
 - `cd build && npm ci && npm run build` – `git status dist/` sauber (prüft auch die CI).
 - Player im Browser einer Hülle testen (Datei, Audio, YouTube nach Einwilligung, Tastatur, hell/dunkel).
+
+## CSP-Patches
+
+`build/csp-patches.mjs` stellt `<style>`/`style=""` von Video.js auf CSSOM um. Bricht der Build nach einem
+Video.js-Update mit „pattern not found“ ab: die genannte Stelle in `node_modules/@videojs/…` ansehen, Muster anpassen,
+im Browser mit `style-src 'self'` prüfen (keine `securitypolicyviolation`-Ereignisse).

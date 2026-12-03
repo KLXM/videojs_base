@@ -9,7 +9,8 @@ Die Hüllen verbinden ihn über wenige Schnittstellen mit Medienpool, Sprache un
 - **YouTube und Vimeo** ohne Datenübertragung vor dem Abspielen; mit Einwilligungsverwaltung im 2-Klick-Platzhalter
 - **Untertitel, Kapitel, Vorschaubilder** auf der Zeitleiste; Oberfläche in der Sprache der Seite
 - **Editor-Inhalte:** `<oembed>` aus CKEditor 5/TinyMCE und `<video>` aus Medien-Dialogen werden zu Playern
-- **CSP-tauglich:** kein Inline-Code, keine `style`-Attribute
+- **CSP-tauglich:** kein Inline-Code, keine `style`-Attribute, keine `<style>`-Elemente – auch nicht aus Video.js selbst
+  (`style-src 'self'` reicht; Details in `build/csp-patches.mjs`)
 
 ## Verwendung
 

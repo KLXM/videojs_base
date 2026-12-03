@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.9 – 2026-12-03
+
+- **Strenge CSP** (`style-src` ohne `'unsafe-inline'`): Das Bundle erzeugt keine `<style>`-Elemente und `style`-Attribute mehr. Globale Regeln der Skins, Standbild/Vorschaubild und die Icons (Lade-Kreisel) nutzen jetzt Constructable Stylesheets (`adoptedStyleSheets`), Positionen von Reglern und Menüs `element.style`. Vorher ~60–95 CSP-Meldungen je Seite. Umgesetzt als Build-Patch (`build/csp-patches.mjs`), der bei einem Video.js-Update abbricht, wenn die Stellen sich ändern.
+
 ## 1.0.0-beta.8 – 2026-12-03
 
 - Standard ohne Rundungen: `--videojs-radius` ist ohne Angabe `0px` (Video.js rundet sonst mit 28px).
