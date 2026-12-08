@@ -64,6 +64,7 @@ use Klxm\VideojsBase\Ports;
 
 Ports::register($assets, $media, $texts);   // Pflicht
 Ports::registerConsent($consent);           // optional
+Ports::registerStills($stills);             // optional
 ```
 
 | Port | Aufgabe |
@@ -74,6 +75,7 @@ Ports::registerConsent($consent);           // optional
 | `Texts::language()` | Sprache der Seite (`de`, `en` …) |
 | `Consent::wrap($service, $html, $options)` | Player hinter dem Platzhalter (consent_kit: `<consent-embed><template>`) |
 | `Consent::poster($service, $id)` | Standbild von YouTube/Vimeo vom eigenen Server (consent_kit: Thumbnail-Proxy) |
+| `Stills::still($service, $id)` | Standbild von YouTube/Vimeo vom eigenen Server, wenn kein Consent-Port registriert ist (z. B. einmal geholt und in den Assets der Hülle abgelegt). Ist ein Consent-Port da, wird dieser Port nicht gefragt. |
 
 ## Zusammenspiel
 

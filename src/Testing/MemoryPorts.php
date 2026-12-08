@@ -7,11 +7,12 @@ namespace Klxm\VideojsBase\Testing;
 use Klxm\VideojsBase\Port\Assets;
 use Klxm\VideojsBase\Port\Consent;
 use Klxm\VideojsBase\Port\Media;
+use Klxm\VideojsBase\Port\Stills;
 use Klxm\VideojsBase\Port\Texts;
 use Klxm\VideojsBase\Ports;
 
 /** Ports without a host – for the self-test and for experiments */
-final class MemoryPorts implements Assets, Media, Texts, Consent
+final class MemoryPorts implements Assets, Media, Texts, Consent, Stills
 {
     /** @var array<string, array<string, mixed>> media pool: name => resolve() result */
     public array $files = [];
@@ -19,11 +20,12 @@ final class MemoryPorts implements Assets, Media, Texts, Consent
     /** @var list<array{service: string, options: array<string, string>}> */
     public array $wrapped = [];
 
-    public static function register(bool $consent = false): self
+    public static function register(bool $consent = false, bool $stills = false): self
     {
         $ports = new self();
         Ports::register($ports, $ports, $ports);
         Ports::registerConsent($consent ? $ports : null);
+        Ports::registerStills($stills ? $ports : null);
         return $ports;
     }
 
@@ -51,5 +53,10 @@ final class MemoryPorts implements Assets, Media, Texts, Consent
     public function poster(string $service, string $videoId): ?string
     {
         return '/thumbs/' . $service . '-' . $videoId . '.jpg';
+    }
+
+    public function still(string $service, string $videoId): ?string
+    {
+        return '/stills/' . $service . '-' . $videoId . '.jpg';
     }
 }

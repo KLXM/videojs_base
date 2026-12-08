@@ -258,8 +258,11 @@ final class Player
         $service = $detected['kind'];
         $id = (string) ($detected['id'] ?? '');
         $poster = '' !== $this->poster ? $this->url($this->poster) : '';
+        // still from the own server: consent port first (consent_kit), otherwise the stills port of the host
         if ('' === $poster && Ports::hasConsent()) {
             $poster = (string) Ports::consent()->poster($service, $id);
+        } elseif ('' === $poster && '' !== $id && Ports::hasStills()) {
+            $poster = (string) Ports::stills()->still($service, $id);
         }
         $tag = $service . '-video';
         $inner = '<' . $tag . ' src="' . self::e($detected['url']) . '" preload="none"'

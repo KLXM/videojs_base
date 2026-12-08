@@ -91,6 +91,14 @@ final class SelfTest
         $this->check(str_contains($html, '<video-player class="videojs-player videojs-player--r16-9" poster="/thumbs/vimeo-76979871.jpg">') && '/thumbs/vimeo-76979871.jpg' === ($p->wrapped[0]['options']['poster'] ?? ''), 'Standbild vom eigenen Server – im Player und im Platzhalter');
         Player::for('https://youtu.be/dQw4w9WgXcQ')->poster('/media/still.jpg')->html();
         $this->check('/media/still.jpg' === ($p->wrapped[1]['options']['poster'] ?? ''), 'eigenes Standbild geht auch an den Platzhalter');
+        MemoryPorts::register(false, true);
+        $html = Player::for('https://www.youtube.com/watch?v=dQw4w9WgXcQ')->html();
+        $this->check(str_contains($html, 'poster="/stills/youtube-dQw4w9WgXcQ.jpg"') && !str_contains($html, '<consent-embed'), 'ohne Einwilligungs-Port: Standbild über den Stills-Port');
+        MemoryPorts::register(true, true);
+        $html = Player::for('https://www.youtube.com/watch?v=dQw4w9WgXcQ')->html();
+        $this->check(str_contains($html, 'poster="/thumbs/youtube-dQw4w9WgXcQ.jpg"') && !str_contains($html, '/stills/'), 'mit Einwilligungs-Port: dessen Standbild hat Vorrang');
+        MemoryPorts::register(false, true);
+        $this->check(str_contains(Player::for('https://youtu.be/dQw4w9WgXcQ')->poster('/media/own.jpg')->html(), 'poster="/media/own.jpg"'), 'eigenes Standbild vor dem Stills-Port');
     }
 
     private function embed(): void

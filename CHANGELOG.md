@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.12 – 2026-12-08
+
+- Neuer optionaler Port `Stills` (`Ports::registerStills()`): Standbilder für YouTube und Vimeo ohne consent_kit (#9). Bisher zeigte der Player ohne Consent-Port bis zum Abspielen eine schwarze Fläche. Reihenfolge: eigenes Standbild im Aufruf, dann der Consent-Port (consent_kit holt die Bilder, wenn er aktiv ist), erst dann der Stills-Port. Die Hülle holt das Bild auf dem Server und liefert es von der eigenen Domain aus.
+
 ## 1.0.0-beta.11 – 2026-12-03
 
 - `Design::VARIABLES` kennt `fit` (Typ `keyword`, Standard `cover`); erlaubte Wörter in `Design::KEYWORDS` (`cover`, `contain`). `clean()`, `css()` und `file()` schreiben damit auch `--videojs-fit` – Design-Seiten und Konfiguration der Hüllen zeigen es von selbst.
