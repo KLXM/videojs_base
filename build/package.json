@@ -7,9 +7,9 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "@videojs/html": "10.7.1",
-    "@videojs/vimeo-video": "10.7.1",
-    "@videojs/youtube-video": "10.7.1"
+    "@videojs/html": "10.8.0",
+    "@videojs/vimeo-video": "10.8.0",
+    "@videojs/youtube-video": "10.8.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
