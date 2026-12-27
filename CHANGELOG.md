@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.13 – 2026-12-28
 
 - iPhone/iPad: Videos mit Untertiteln, Kapiteln oder Vorschaubildern starten wieder. Safari auf iOS lud die Datei, spielte aber nicht ab, solange `<track>`-Elemente im `<video>` standen (auch ohne Video.js; WebKit hält den Ladezustand an, bis alle Spuren geladen sind, und lud sie nie). Der Player gibt die Spuren jetzt in `<template data-videojs-tracks>` aus, das Skript hängt sie beim Start an – Untertitel-Auswahl erscheint dann wie gewohnt.
 
