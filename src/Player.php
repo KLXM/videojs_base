@@ -245,7 +245,10 @@ final class Player
                     . ('' !== (string) ($source['type'] ?? '') ? ' type="' . self::e((string) $source['type']) . '"' : '')
                     . ('' !== (string) ($source['media'] ?? '') ? ' media="' . self::e((string) $source['media']) . '"' : '') . '>';
             }
-            $inner .= self::trackTags(array_map(fn (array $t): array => ['src' => $this->url($t['src'])] + $t, $tracks), $isAudio ? '' : $this->url($this->thumbnails));
+            $trackTags = self::trackTags(array_map(fn (array $t): array => ['src' => $this->url($t['src'])] + $t, $tracks), $isAudio ? '' : $this->url($this->thumbnails));
+            // iOS Safari loads a <video> with <track> children but never starts it (also without Video.js). The tracks
+            // wait in a template and join the video once it plays (videojs.js).
+            $inner .= '' === $trackTags || $isAudio ? $trackTags : '<template data-videojs-tracks>' . $trackTags . '</template>';
             $inner .= self::fallback($sources, $title, $isAudio) . '</' . $tag . '>';
         }
 
